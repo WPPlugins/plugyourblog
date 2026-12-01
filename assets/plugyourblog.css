@@ -1,0 +1,11 @@
+/* PlugYourBlog: small, theme-friendly styles for the extra parts of a post. Colours follow the theme. */
+.plugyourblog-tldr { border-left: 4px solid currentColor; padding: .75em 1em; margin: 0 0 1.5em; background: rgba(127,127,127,.08); border-radius: 4px; }
+.plugyourblog-tldr-title { margin: 0 0 .25em; }
+.plugyourblog-tldr ul { margin: 0; }
+.plugyourblog-faq details { border-bottom: 1px solid rgba(127,127,127,.3); padding: .6em 0; }
+.plugyourblog-faq summary { cursor: pointer; font-weight: 600; }
+.plugyourblog-faq details p { margin: .5em 0 0; }
+.plugyourblog-sources { font-size: .9em; }
+.plugyourblog-cta { margin: 2em 0; }
+.plugyourblog-cta-button { display: inline-block; padding: .7em 1.4em; border-radius: 6px; background: #111; color: #fff !important; text-decoration: none; }
+.plugyourblog-cta-button:hover, .plugyourblog-cta-button:focus { opacity: .9; }
