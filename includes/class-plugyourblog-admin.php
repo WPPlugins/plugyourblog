@@ -1,6 +1,7 @@
 <?php
 /**
- * Settings → PlugYourBlog: paste the API key once; everything else is automatic.
+ * Settings → PlugYourBlog: connect once (one-click link from PlugYourBlog, or paste an API key);
+ * everything else is automatic.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -14,6 +15,7 @@ class PlugYourBlog_Admin {
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_post_plugyourblog_connect', array( __CLASS__, 'connect' ) );
+		add_action( 'admin_post_plugyourblog_claim', array( __CLASS__, 'claim' ) );
 		add_action( 'admin_post_plugyourblog_sync', array( __CLASS__, 'sync_now' ) );
 		add_action( 'admin_post_plugyourblog_disconnect', array( __CLASS__, 'disconnect' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( PLUGYOURBLOG_FILE ), array( __CLASS__, 'links' ) );
@@ -58,6 +60,28 @@ class PlugYourBlog_Admin {
 		if ( ! preg_match( '/^pyb_live_[A-Za-z0-9]{32}$/', $key ) ) {
 			self::back( 'That doesn\'t look like a PlugYourBlog API key. It starts with pyb_live_ and is 41 characters long.', 'error' );
 		}
+		self::connect_with( $key );
+	}
+
+	/**
+	 * One-click connect: PlugYourBlog opened this page with a one-time code (valid 30 minutes, used
+	 * once). Swap it for an API key, then connect as usual.
+	 */
+	public static function claim() {
+		self::guard();
+		check_admin_referer( 'plugyourblog_claim' );
+		$code = isset( $_POST['plugyourblog_code'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['plugyourblog_code'] ) ) ) : '';
+		if ( ! preg_match( '/^[A-Za-z0-9]{40}$/', $code ) ) {
+			self::back( 'This connect link isn\'t valid. In PlugYourBlog, open Connect and press "Connect automatically" again.', 'error' );
+		}
+		$r = PlugYourBlog_Api::request( 'POST', '/wordpress/claim', '', array( 'code' => $code ) );
+		if ( ! $r['ok'] || empty( $r['data']['api_key'] ) ) {
+			self::back( $r['ok'] ? 'PlugYourBlog didn\'t send a key. Please try again.' : $r['error'], 'error' );
+		}
+		self::connect_with( (string) $r['data']['api_key'] );
+	}
+
+	private static function connect_with( $key ) {
 		$site = PlugYourBlog_Api::request( 'GET', '/site', $key );
 		if ( ! $site['ok'] ) {
 			self::back( $site['error'], 'error' );
@@ -147,6 +171,22 @@ class PlugYourBlog_Admin {
 				<div class="notice notice-error"><p>Your blog needs readable web addresses. Go to <a href="<?php echo esc_url( admin_url( 'options-permalink.php' ) ); ?>">Settings → Permalinks</a>, choose any option except "Plain", and save.</p></div>
 			<?php endif; ?>
 
+			<?php
+			$code = isset( $_GET['pyb_connect'] ) ? sanitize_text_field( wp_unslash( $_GET['pyb_connect'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only shown back in a nonce-protected form
+			if ( ! PlugYourBlog_Settings::connected() && preg_match( '/^[A-Za-z0-9]{40}$/', $code ) ) :
+				?>
+				<div class="card" style="max-width:42em;padding:16px 20px;margin:1em 0;border-left:4px solid #7c3aed">
+					<h2 style="margin-top:0">Connect this website to PlugYourBlog</h2>
+					<p style="font-size:14px">You came here from PlugYourBlog. Press the button to show your PlugYourBlog posts on <strong><?php echo esc_html( wp_parse_url( home_url(), PHP_URL_HOST ) ); ?></strong>. No key to copy.</p>
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+						<input type="hidden" name="action" value="plugyourblog_claim">
+						<input type="hidden" name="plugyourblog_code" value="<?php echo esc_attr( $code ); ?>">
+						<?php wp_nonce_field( 'plugyourblog_claim' ); ?>
+						<?php submit_button( 'Connect to PlugYourBlog', 'primary', 'submit', false ); ?>
+					</form>
+				</div>
+			<?php endif; ?>
+
 			<?php if ( ! PlugYourBlog_Settings::connected() ) : ?>
 				<p style="max-width:42em;font-size:14px">Show your PlugYourBlog posts on this website. Paste your site's API key below: your posts appear here straight away, and every post you publish later arrives within seconds.</p>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
@@ -157,7 +197,7 @@ class PlugYourBlog_Admin {
 							<th scope="row"><label for="plugyourblog_key">API key</label></th>
 							<td>
 								<input name="plugyourblog_key" id="plugyourblog_key" type="password" class="regular-text code" autocomplete="off" spellcheck="false" placeholder="pyb_live_…" required>
-								<p class="description">In PlugYourBlog: open your site, then <strong>Settings → API &amp; webhooks → Create key</strong>, and copy it here.</p>
+								<p class="description">Easiest: in PlugYourBlog open <strong>Connect</strong> and press <strong>Connect automatically</strong>. Or create a key in PlugYourBlog under <strong>Settings → API &amp; webhooks → Create key</strong> and paste it here.</p>
 							</td>
 						</tr>
 					</table>

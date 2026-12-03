@@ -4,7 +4,7 @@ Tags: blog, seo, content, ai writer, publishing
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,9 +39,8 @@ PlugYourBlog privacy policy: https://plugyourblog.com/privacy
 == Installation ==
 
 1. In WordPress: Plugins → Add New, search for "PlugYourBlog", then Install and Activate.
-2. In PlugYourBlog: your site → Settings → API & webhooks → Create key. Copy the key.
-3. In WordPress: Settings → PlugYourBlog, paste the key and press Connect.
-4. Back in PlugYourBlog: Connect → Check connection.
+2. In PlugYourBlog: your site → Connect → WordPress plugin → Connect automatically. Your WordPress opens at Settings → PlugYourBlog; press "Connect to PlugYourBlog". (Or create a key in PlugYourBlog under Settings → API & webhooks and paste it in Settings → PlugYourBlog.)
+3. Back in PlugYourBlog: Connect → Check connection.
 
 == Frequently Asked Questions ==
 
@@ -61,5 +60,14 @@ No. The plugin only takes its blog address after you connect, and it won't conne
 
 == Changelog ==
 
+= 1.1.0 =
+* One-click connect: press "Connect automatically" in PlugYourBlog, then "Connect to PlugYourBlog" in WordPress. No key to copy.
+* Works with hosts that install the plugin for you (for example Hostinger through PlugYourBlog).
+
 = 1.0.0 =
 * First release.
+
+== Upgrade Notice ==
+
+= 1.1.0 =
+Adds one-click connect from PlugYourBlog. No changes needed if you're already connected.
